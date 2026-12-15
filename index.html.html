@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperatorio — Primer Parcial · MarsVision (v2)</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#5d6878; --line:#dfe3ea;
+  --accent:#1f4e8c; --accent-soft:#e8eef8; --ok:#1d7a46; --ok-soft:#e3f4ea;
+  --warn:#a05a00; --warn-soft:#fdf1df; --bad:#b42318; --bad-soft:#fdecea; --code:#f3f5f8;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:12px;padding:10px 24px;flex-wrap:wrap}
+.bar .t{font-weight:600}
+.bar .grow{flex:1}
+.status{font-size:13px;color:var(--muted)}
+.status.saved{color:var(--ok)} .status.err{color:var(--bad)}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.prog .track{width:140px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog .fill{height:100%;background:var(--accent);width:0;transition:width .2s}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+       padding:7px 14px;border-radius:7px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button.small{font-size:12.5px;padding:4px 10px}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:960px;margin:0 auto;padding:28px 24px 80px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{margin:0;color:var(--muted);font-weight:600}
+.sub2{margin:2px 0 0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:18px 0}
+.alumno{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+input[type=text],input[type=email],input[type=number]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.info{background:var(--accent-soft);border-color:#cdd9ee}
+.info ul,.info ol{margin:6px 0 0;padding-left:20px}
+h2{font-size:20px;margin:40px 0 4px;padding-top:8px;border-top:2px solid var(--line)}
+.q h3{font-size:17px;margin:0;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.chip.pend{background:var(--line);color:var(--muted)}
+.chip.prog{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.enun{margin:8px 0 4px}
+.enun p{margin:6px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;
+     display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lbl.plain{text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--ink)}
+pre.ref{font-family:var(--mono);font-size:13.5px;background:var(--code);border:1px solid var(--line);border-radius:7px;
+        padding:12px 14px;margin:0;overflow-x:auto;white-space:pre;line-height:1.5}
+textarea.code{width:100%;font-family:var(--mono);font-size:13.5px;line-height:1.5;padding:12px 14px;border:1px solid #b9c4d6;
+              border-radius:7px;background:#fff;color:var(--ink);resize:vertical;white-space:pre;overflow-x:auto;tab-size:4}
+textarea.txt{width:100%;font:inherit;padding:10px 12px;border:1px solid #b9c4d6;border-radius:7px;resize:vertical;min-height:90px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.meta .rest{color:var(--warn);font-weight:600} .meta .done{color:var(--ok);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+.lbl code{text-transform:none;letter-spacing:0;font-weight:500}
+table.df{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:7px;display:block;overflow-x:auto;width:max-content;max-width:100%}
+table.df th,table.df td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.df thead th{background:var(--code);font-weight:600}
+table.df tbody th{color:var(--muted);font-weight:600}
+table.df tbody tr:last-child td,table.df tbody tr:last-child th{border-bottom:0}
+table.escala{font-family:inherit}
+table.escala td,table.escala th{text-align:center}
+.entidades{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin:10px 0}
+.entidades table.df td{white-space:normal}
+details.codigo{margin:10px 0}
+details.codigo summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;margin-bottom:8px}
+.opciones{display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.opcion{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:7px;padding:9px 12px;cursor:pointer;background:#fff}
+.opcion:hover{border-color:var(--accent)}
+.opcion input{margin-top:4px}
+.opcion .letra{font-weight:700;min-width:18px}
+.opcion code{background:none;padding:0;font-size:13px}
+.opcion.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opcion.correcta{border-color:var(--ok);background:var(--ok-soft)}
+.opcion.incorrecta{border-color:var(--bad);background:var(--bad-soft)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;
+       border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.salidas{font-size:13px;color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="t">Recuperatorio · Primer Parcial</span>
+  <span id="status" class="status">Sin cambios</span>
+  <span id="salidas" class="salidas"></span>
+  <span class="grow"></span>
+  <span class="prog"><span class="track"><span class="fill" id="pfill"></span></span><span id="ptext">0/0</span></span>
+  <button id="btnImport" title="Recuperar respuestas desde un archivo exportado">Importar</button>
+  <button id="btnExport" class="primary">Exportar entrega (.json)</button>
+  <input type="file" id="fileImport" accept=".json,application/json" hidden>
+</div>
+<main>
+  <div id="encabezado"></div>
+  <div class="card">
+    <div class="lbl" style="margin-top:0">Datos del estudiante</div>
+    <div class="alumno">
+      <label class="f">Apellido *<input type="text" id="a_apellido" autocomplete="family-name"></label>
+      <label class="f">Nombre *<input type="text" id="a_nombre" autocomplete="given-name"></label>
+      <label class="f">Legajo (LU) *<input type="text" id="a_legajo" inputmode="numeric"></label>
+      <label class="f">Carrera<input type="text" id="a_carrera"></label>
+      <label class="f">Email<input type="email" id="a_email" autocomplete="email"></label>
+    </div>
+  </div>
+  <div class="card info" id="consignas"></div>
+  <div class="card info">
+    <strong>Cómo funciona</strong>
+    <ul>
+      <li>En los ejercicios de código vas a ver el <strong>código de referencia</strong> y, debajo, el mismo código en un recuadro editable: reemplazá cada <code>___</code> por tu respuesta (puede ocupar varias líneas). Respetá la indentación.</li>
+      <li>En las preguntas de opción múltiple, elegí una opción y escribí la justificación.</li>
+      <li>Cada cambio se <strong>guarda automáticamente</strong> en este navegador. No borres los datos del navegador ni uses una ventana de incógnito.</li>
+      <li>Al terminar, hacé clic en <strong>Exportar entrega (.json)</strong> y entregá el archivo descargado.</li>
+      <li><strong>Registro de actividad:</strong> el examen registra cuándo esta pestaña pasa a segundo plano o pierde el foco (por ejemplo, al cambiar de pestaña, de ventana o de aplicación) y durante cuánto tiempo. Ese registro se incluye en la entrega.</li>
+    </ul>
+  </div>
+  <div id="preguntas"></div>
+  <footer>Exportá tu entrega antes de cerrar el examen.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const EXAM = {"exam_id": "uade-prog1-recuperatorio-p1-marsvision-v2", "version": 1, "encabezado": "\n<h1>🛰️ Recuperatorio — Primer Parcial<\/h1>\n<p class=\"sub\">Algoritmos y Estructuras de Datos I · Programación I | UADE — DEINI<\/p>\n<p class=\"sub2\">Docente: Juan Pablo Rigotti · Caso de estudio: <em>MarsVision<\/em> · Duración: 120 minutos<\/p>\n", "consignas": "\n<strong>Consignas para el desarrollo del examen<\/strong>\n<ol>\n<li>Leé atentamente cada pregunta para responder exactamente lo que se solicita.<\/li>\n<li>Elaborá respuestas claras y concisas.<\/li>\n<li>Se evalúa tanto el conocimiento como la claridad de la exposición (incluida la ortografía).<\/li>\n<li>La interpretación forma parte del examen y de su nota final.<\/li>\n<li>Cada pregunta vale 10 puntos; la nota final se define por la escala de abajo.<\/li>\n<li><strong>No está permitido el uso del celular ni de otros dispositivos, ni consultar libros, apuntes u otras páginas durante el examen.<\/strong> La honestidad académica contribuye a tu formación; si se infringe, se recursa la materia.<\/li>\n<\/ol>\n<p style=\"margin:8px 0 6px\"><strong>Aprobación:<\/strong> nota 4, con al menos el 60% del puntaje.<\/p>\n<table class=\"df escala\"><thead><tr><th>Puntaje<\/th><th>0–59<\/th><th>60–64<\/th><th>65–69<\/th><th>70–74<\/th><th>75–79<\/th><th>80–87<\/th><th>88–94<\/th><th>95–100<\/th><\/tr><\/thead>\n<tbody><tr><th>Nota<\/th><td>Desaprobado<\/td><td>4<\/td><td>5<\/td><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><\/tr><\/tbody><\/table>\n", "bloques": {"b1": {"titulo": "🛰️ Caso de estudio MarsVision · DER y Git (Preguntas 1–3)", "intro": "<p>Una organización dedicada a la exploración espacial está desarrollando <strong>MarsVision<\/strong>, una aplicación para registrar y procesar imágenes de la superficie de Marte. Durante el desarrollo se utilizarán:<\/p>\n<ul><li>Git y GitHub para el versionado y el trabajo colaborativo.<\/li><li>Un tablero Kanban para gestionar las tareas.<\/li><li>Python para desarrollar la aplicación.<\/li><\/ul>\n<p>El sistema deberá permitir: administrar los rovers que participan de las misiones; registrar las imágenes capturadas por cada rover; representar imágenes mediante matrices; y aplicar transformaciones básicas sobre imágenes en escala de grises.<\/p>\n<p>Para el registro de imágenes se relevaron las siguientes entidades y atributos:<\/p>\n<div class=\"entidades\">\n<table class=\"df\"><thead><tr><th colspan=\"2\">imagen<\/th><\/tr><tr><th>Atributo<\/th><th>Descripción<\/th><\/tr><\/thead><tbody>\n<tr><td>id_imagen<\/td><td>int; mayor que 0<\/td><\/tr>\n<tr><td>id_rover<\/td><td>int; mayor que 0 (debe existir en la entidad \"rover\")<\/td><\/tr>\n<tr><td>nombre<\/td><td>str; 3 letras mayúsculas sin tildes (código del rover)<br>seguidas solo de dígitos; longitud mínima 4, sin máximo.<br>Ej.: \"AUD1\", \"LEG2024\"<\/td><\/tr>\n<tr><td>data<\/td><td>tuple; 64 valores int entre 0 y 255<br>(niveles de gris de una imagen de 8 x 8 píxeles)<\/td><\/tr>\n<\/tbody><\/table>\n<table class=\"df\"><thead><tr><th colspan=\"2\">rover (hardcoded)<\/th><\/tr><tr><th>Atributo<\/th><th>Descripción<\/th><\/tr><\/thead><tbody>\n<tr><td>id_rover<\/td><td>int; mayor que 0<\/td><\/tr>\n<tr><td>rover_name<\/td><td>Nombre del rover, por ejemplo \"audacity\", \"legacy\"<\/td><\/tr>\n<\/tbody><\/table>\n<\/div>\n", "codigo_titulo": null, "codigo": null}, "b2": {"titulo": "🐍 CRUD de imágenes · main.py (Preguntas 4–7)", "intro": "<p>Las preguntas 4 a 7 completan funciones del archivo <code>main.py<\/code>. Podés consultar el archivo completo para ver dónde y cómo se usa cada función.<\/p>", "codigo_titulo": "Ver código completo — main.py", "codigo": "from matrices_recuperatorio import DATA_AUD1, procesar_imagen\n\n# ============================================\n# Estructuras de datos\n# ============================================\nROVER_AUDACITY = {\"id_rover\": 1, \"rover_name\": \"audacity\"}\nROVER_LEGACY = {\"id_rover\": 2, \"rover_name\": \"legacy\"}\nrovers = [ROVER_AUDACITY, ROVER_LEGACY]\n\nimagenes = [\n    {\"id_imagen\": 1, \"id_rover\": 1, \"nombre\": \"AUD1\", \"data\": DATA_AUD1},\n]\n\n# ============================================\n# UTILIDADES\n# ============================================\ndef validar_nombre(nombre):\n    # Completar\n\ndef validar_data(data):\n    # Completar\n\ndef show_data(data, start=None, end=None):\n    # Completar\n\ndef validar_rover_id(id_rover):\n    # Completar\n\ndef leer_indice(mensaje):\n    \"\"\"Lee un índice entero (puede ser negativo). Enter = None.\"\"\"\n    valor = input(mensaje).strip()\n    while valor != \"\" and not valor.removeprefix(\"-\").isdigit():\n        print(\"Ingrese un número entero o presione Enter.\")\n        valor = input(mensaje).strip()\n    if valor == \"\":\n        return None\n    return int(valor)\n\ndef gen_id_imagen():\n    if not imagenes:\n        return 1\n    return imagenes[-1][\"id_imagen\"] + 1\n\ndef buscar_imagen_por_id(id_imagen):\n    for imagen in imagenes:\n        if imagen[\"id_imagen\"] == id_imagen:\n            return imagen\n    return None\n\n# ============================================\n# CRUD DE IMAGEN\n# ============================================\ndef crear_imagen(data):\n    id_imagen = gen_id_imagen()\n    id_rover = input(\"Ingrese el id del rover: \").strip()\n    while not validar_rover_id(id_rover):\n        print(\"El rover no existe. Intente nuevamente...\")\n        id_rover = input(\"Ingrese el id del rover: \").strip()\n    nombre = validar_nombre(input(\"Ingrese el nombre de la imagen: \"))\n    while not nombre:\n        print(\"Nombre inválido. Formato: 3 letras mayúsculas + números (ej. AUD12)\")\n        nombre = validar_nombre(input(\"Ingrese el nombre de la imagen: \"))\n    if not validar_data(data):\n        print(\"La data de la imagen no es válida.\")\n        return\n    imagenes.append({\"id_imagen\": id_imagen, \"id_rover\": int(id_rover),\n                     \"nombre\": nombre, \"data\": data})\n    print(\"Imagen creada exitosamente!\")\n\ndef mostrar_imagenes():\n    start = leer_indice(\"Índice de inicio (Enter = desde el primero): \")\n    end = leer_indice(\"Índice de fin, excluyente (Enter = hasta el último): \")\n    print(\"\\n--- Imagenes registradas ---\")\n    print(\"Id | Rover | Nombre | Data[start:end]\")\n    for imagen in imagenes:\n        print(f\"{imagen['id_imagen']} | {imagen['id_rover']} | {imagen['nombre']} | \"\n              f\"{show_data(imagen['data'], start, end)}\")\n\ndef main():\n    \"\"\"Función principal con menú interactivo.\"\"\"\n    while True:\n        print(\"\\n --- Gestión de Imagenes ---\")\n        print(\" 1. Crear imagen\")\n        print(\" 2. Ver imagenes\")\n        print(\" 3. Procesar imagen\")\n        print(\" 0. Salir\")\n        opcion = input(\"\\n Opción: \").strip()\n        if opcion == \"1\":\n            crear_imagen(DATA_AUD1)\n        elif opcion == \"2\":\n            mostrar_imagenes()\n        elif opcion == \"3\":\n            id_imagen = input(\"Ingrese el id de la imagen: \").strip()\n            imagen = None\n            if id_imagen.isdigit():\n                imagen = buscar_imagen_por_id(int(id_imagen))\n            if imagen:\n                procesar_imagen(imagen[\"data\"])\n            else:\n                print(\"Imagen no encontrada.\")\n        elif opcion == \"0\":\n            break\n        else:\n            print(\"Opción inválida.\")\n\nif __name__ == \"__main__\":\n    main()"}, "b3": {"titulo": "🧮 Sección Matrices · matrices_recuperatorio.py (Preguntas 8–10)", "intro": "<p>El equipo está implementando las funciones de procesamiento de imágenes en <code>matrices_recuperatorio.py<\/code>. En la opción 3 del menú se llama a <code>procesar_imagen()<\/code>, que convierte el campo <code>data<\/code> en una matriz de 8 x 8 y muestra la imagen original y dos transformaciones:<\/p>\n<ul><li><strong>Subir el contraste de la imagen:<\/strong> multiplica el nivel de gris de cada píxel por un factor <code>n<\/code> que ingresa el usuario (mayor a 1 y menor a 2), sin superar nunca el valor máximo 255.<\/li>\n<li><strong>Rotar la imagen 180°:<\/strong> genera una nueva matriz con la imagen girada media vuelta.<\/li><\/ul>\n<p>Las funciones <code>gen_matriz_nula(n_filas, n_columnas)<\/code>, que genera una matriz de esas dimensiones con 0 en todas sus celdas, y <code>leer_factor()<\/code>, que pide el factor al usuario hasta que sea válido, ya están disponibles en el archivo.<\/p>", "codigo_titulo": "Ver código completo — matrices_recuperatorio.py", "codigo": "# Imagen AUD1.png en escala de grises: 64 píxeles (8 x 8) guardados en una tupla\nDATA_AUD1 = (\n    20, 20, 25, 30, 30, 25, 20, 20,\n    20, 60, 120, 140, 110, 50, 20, 20,\n    30, 130, 210, 230, 200, 120, 40, 20,\n    40, 150, 240, 250, 220, 160, 60, 25,\n    35, 120, 200, 220, 190, 140, 80, 30,\n    25, 50, 90, 110, 100, 90, 70, 30,\n    20, 25, 30, 40, 50, 60, 55, 30,\n    20, 20, 20, 25, 25, 30, 30, 25,\n)\n\ndef gen_matriz_nula(n_filas, n_columnas):\n    matriz_nula = []\n    for _ in range(n_filas):\n        fila = []\n        for _ in range(n_columnas):\n            fila.append(0)\n        matriz_nula.append(fila)\n    return matriz_nula\n\ndef data_a_matriz(data, n_filas, n_columnas):\n    matriz = []\n    # Completar\n    return matriz\n\ndef subir_contraste(matriz, n):\n    n_filas = len(matriz)\n    n_columnas = len(matriz[0])\n    matriz_contraste = gen_matriz_nula(n_filas, n_columnas)\n    for i in range(n_filas):\n        for j in range(n_columnas):\n            # Completar\n    return matriz_contraste\n\ndef gen_rotar_180(matriz):\n    n_filas = len(matriz)\n    n_columnas = len(matriz[0])\n    matriz_rotada = gen_matriz_nula(n_filas, n_columnas)\n    for i in range(n_filas):\n        for j in range(n_columnas):\n            # Completar\n    return matriz_rotada\n\ndef leer_factor():\n    factor = input(\"Ingrese el factor de contraste (mayor a 1 y menor a 2): \").strip()\n    while not (factor.replace(\".\", \"\", 1).isdigit() and 1 < float(factor) < 2):\n        print(\"Factor inválido. Debe ser un número mayor a 1 y menor a 2 (ej. 1.5).\")\n        factor = input(\"Ingrese el factor de contraste (mayor a 1 y menor a 2): \").strip()\n    return float(factor)\n\ndef mostrar_matriz(matriz):\n    for fila in matriz:\n        print(fila)\n\ndef procesar_imagen(data):\n    matriz = data_a_matriz(data, 8, 8)\n    print(\"\\nMatriz original\")\n    mostrar_matriz(matriz)\n    n = leer_factor()\n    print(f\"\\nMatriz con contraste x{n}\")\n    mostrar_matriz(subir_contraste(matriz, n))\n    print(\"\\nMatriz rotada 180°\")\n    mostrar_matriz(gen_rotar_180(matriz))\n\nif __name__ == \"__main__\":\n    procesar_imagen(DATA_AUD1)"}}, "escala": [[95, "10"], [88, "9"], [80, "8"], [75, "7"], [70, "6"], [65, "5"], [60, "4"], [0, "Desaprobado"]], "preguntas": [{"id": "P01", "bloque": "b1", "puntos": 10, "titulo": "Pregunta 1 — Diagrama Entidad Relación (DER)", "enunciado": "<p>Con los datos de las tablas de las entidades <strong>imagen<\/strong> y <strong>rover<\/strong>, describí el Diagrama Entidad Relación (DER) mostrando sus atributos, las claves primarias (PK), claves foráneas (FK), la relación y la cardinalidad.<\/p><p>Como no se puede dibujar en este formulario, escribilo en texto siguiendo el formato sugerido en el recuadro.<\/p>", "plantilla": "# Formato sugerido (podés agregar líneas):\n#   ENTIDAD nombre\n#       atributo : tipo   [PK | FK -> entidad.atributo]\n#   RELACION entidad_a (cardinalidad) --- (cardinalidad) entidad_b : descripción\n\n___"}, {"id": "P02", "bloque": "b1", "puntos": 10, "titulo": "Pregunta 2 — Git: clonar, crear una rama feature y cambiar a ella", "enunciado": "<p>Se incorpora un nuevo integrante al equipo de MarsVision. El repositorio <code>marsvision<\/code> ya existe en GitHub y en el tablero Kanban se le asigna la tarea <em>\"Validar data de imagen\"<\/em>. ¿Cuál de las siguientes secuencias le permite obtener una copia local del proyecto, crear la rama <code>feature/validar-data<\/code> y moverse a ella para comenzar a trabajar?<\/p>", "opciones": [["A", "git init | git clone <URL> | git switch feature/validar-data"], ["B", "git branch feature/validar-data | git clone <URL> | cd marsvision | git switch feature/validar-data"], ["C", "git clone <URL> | cd marsvision | git branch feature/validar-data | git switch feature/validar-data"], ["D", "git clone <URL> | git remote add origin <URL> | git branch feature/validar-data | git switch feature/validar-data"]], "texto": "Justificá tu respuesta, indicá qué función cumple cada uno de los comandos utilizados y explicá la diferencia entre git branch y git switch:"}, {"id": "P03", "bloque": "b1", "puntos": 10, "titulo": "Pregunta 3 — Git: merge con develop y push", "enunciado": "<p>El integrante ya terminó la función <code>validar_data()<\/code>: el código está listo y registrado (commit) en la rama <code>feature/validar-data<\/code>, y el working directory está limpio. Está posicionado en <code>feature/validar-data<\/code>. El equipo decide integrar esos cambios en la rama <code>develop<\/code> (que ya existe en el repositorio remoto) y publicar <code>develop<\/code> actualizada en GitHub. ¿Cuál de las siguientes secuencias es correcta?<\/p>", "opciones": [["A", "git switch develop | git merge feature/validar-data | git push origin develop"], ["B", "git switch feature/validar-data | git merge develop | git push origin develop"], ["C", "git merge develop | git switch develop | git push origin develop"], ["D", "git switch develop | git merge feature/validar-data | git push origin feature/validar-data"]], "texto": "Justificá indicando qué función cumple cada comando, por qué importa en qué rama estás posicionado al ejecutar git merge y qué comando conviene ejecutar antes del merge para asegurarte de que develop esté actualizada (y por qué):"}, {"id": "P04", "bloque": "b2", "puntos": 10, "titulo": "Pregunta 4 — validar_nombre()", "enunciado": "<p>Durante el registro de una nueva imagen, <code>crear_imagen()<\/code> invoca a <code>validar_nombre()<\/code>, pasándole como argumento el nombre ingresado por el usuario. Según la definición de la entidad <strong>imagen<\/strong>, el nombre está formado por 3 letras mayúsculas sin tildes (que identifican al rover) seguidas solo de dígitos, con una longitud mínima de 4 caracteres y sin máximo. Completá la función usando métodos de cadenas de caracteres, de manera que:<\/p>\n<ul><li>si el argumento, sin tener en cuenta los espacios al inicio y al final, cumple el formato, retorne el nombre sin esos espacios;<\/li>\n<li>en caso contrario, retorne <code>False<\/code>;<\/li>\n<li>ejemplos: <code>\" AUD12 \"<\/code> → <code>\"AUD12\"<\/code>, <code>\"LEG2024\"<\/code> → <code>\"LEG2024\"<\/code>, <code>\"aud1\"<\/code> → <code>False<\/code>, <code>\"AU1\"<\/code> → <code>False<\/code>, <code>\"AUD\"<\/code> → <code>False<\/code>, <code>\"ÁUD1\"<\/code> → <code>False<\/code>, <code>\"AUD1A\"<\/code> → <code>False<\/code>.<\/li><\/ul>", "plantilla": "def validar_nombre(nombre):\n    ___"}, {"id": "P05", "bloque": "b2", "puntos": 10, "titulo": "Pregunta 5 — validar_data()", "enunciado": "<p>Antes de guardar una imagen, se verifica que su campo <code>data<\/code> sea válido. Completá <code>validar_data()<\/code> de manera que retorne <code>True<\/code> si el argumento cumple <strong>todos<\/strong> los requisitos y <code>False<\/code> en caso contrario:<\/p>\n<ul><li>ser de tipo <code>tuple<\/code>;<\/li><li>contener exactamente 64 elementos;<\/li><li>todos sus elementos deben ser de tipo <code>int<\/code>;<\/li><li>todos sus elementos deben estar en el rango de 0 a 255 (inclusive).<\/li><\/ul>", "plantilla": "def validar_data(data):\n    ___"}, {"id": "P06", "bloque": "b2", "puntos": 10, "titulo": "Pregunta 6 — show_data()", "enunciado": "<p>La opción 2 del menú muestra los registros de la entidad \"imagen\". Como <code>data<\/code> contiene 64 valores, el usuario indica qué porción quiere ver mediante un índice de inicio y uno de fin (<code>mostrar_imagenes()<\/code> ya lee esos valores y, si el usuario presiona Enter, los pasa como <code>None<\/code>).<\/p>\n<p>Completá <code>show_data()<\/code>, que recibe <code>data<\/code>, <code>start<\/code> y <code>end<\/code>, y retorna los elementos de <code>data<\/code> desde <code>start<\/code> hasta <code>end<\/code>, teniendo en cuenta que:<\/p>\n<ul><li><code>end<\/code> es <strong>excluyente<\/strong> (el elemento en la posición <code>end<\/code> no se incluye);<\/li>\n<li>si <code>start<\/code> es <code>None<\/code>, se toma desde el primer elemento (índice 0);<\/li>\n<li>si <code>end<\/code> es <code>None<\/code>, se toma hasta el último elemento <strong>inclusive<\/strong>;<\/li>\n<li>ejemplos con <code>DATA_AUD1<\/code>: <code>show_data(DATA_AUD1, 0, 5)<\/code> → <code>(20, 20, 25, 30, 30)<\/code>; <code>show_data(DATA_AUD1, 60)<\/code> → <code>(25, 30, 30, 25)<\/code>; <code>show_data(DATA_AUD1)<\/code> → los 64 valores.<\/li><\/ul>", "plantilla": "def show_data(data, start=None, end=None):\n    ___"}, {"id": "P07", "bloque": "b2", "puntos": 10, "titulo": "Pregunta 7 — validar_rover_id()", "enunciado": "<p>Al registrar una imagen, el usuario ingresa el id del rover que la capturó. <code>validar_rover_id()<\/code> recibe ese valor tal como lo retorna <code>input()<\/code>, es decir, como <code>str<\/code>.<\/p>\n<p>Completá la función de manera que retorne <code>True<\/code> si el valor corresponde a un rover existente en la lista <code>rovers<\/code> y <code>False<\/code> en caso contrario (incluso si el valor ingresado no es numérico).<\/p>", "plantilla": "ROVER_AUDACITY = {\"id_rover\": 1, \"rover_name\": \"audacity\"}\nROVER_LEGACY = {\"id_rover\": 2, \"rover_name\": \"legacy\"}\nrovers = [ROVER_AUDACITY, ROVER_LEGACY]\n\ndef validar_rover_id(id_rover):\n    ___"}, {"id": "P08", "bloque": "b3", "puntos": 10, "titulo": "Pregunta 8 — data_a_matriz()", "enunciado": "<p>Completá <code>data_a_matriz()<\/code>, que recibe la tupla <code>data<\/code> y la cantidad de filas y columnas, y retorna una matriz (lista de listas) de <code>n_filas<\/code> x <code>n_columnas<\/code>.<\/p>\n<p>Los píxeles se ubican fila por fila: los primeros 8 elementos de <code>data<\/code> forman la fila 0, los siguientes 8 la fila 1, y así sucesivamente. Por ejemplo, para <code>DATA_AUD1<\/code>, <code>data[8]<\/code> corresponde a <code>matriz[1][0]<\/code>.<\/p>", "plantilla": "def data_a_matriz(data, n_filas, n_columnas):\n    matriz = []\n    ___\n    return matriz"}, {"id": "P09", "bloque": "b3", "puntos": 10, "titulo": "Pregunta 9 — subir_contraste()", "enunciado": "<p>Para subir el contraste de una imagen se multiplica el nivel de gris de cada píxel por un factor <code>n<\/code>, conservando solo la parte entera del resultado. Como un píxel no puede superar 255, si el resultado es mayor a 255 se guarda 255. El factor lo ingresa el usuario y <code>procesar_imagen()<\/code> ya garantiza, mediante <code>leer_factor()<\/code>, que sea mayor a 1 y menor a 2. Por ejemplo, para la matriz de AUD1.png con <code>n = 1.5<\/code>:<\/p>\n<ul><li>el píxel <code>[0][0]<\/code> vale 20, por lo tanto pasa a valer 30;<\/li><li>el píxel <code>[1][3]<\/code> vale 140, por lo tanto pasa a valer 210;<\/li><li>el píxel <code>[3][3]<\/code> vale 250; 250 * 1.5 = 375, que supera el máximo, por lo tanto pasa a valer 255.<\/li><\/ul>\n<p>Completá las líneas que realizan esta operación en la siguiente función:<\/p>", "plantilla": "def subir_contraste(matriz, n):\n    n_filas = len(matriz)\n    n_columnas = len(matriz[0])\n    matriz_contraste = gen_matriz_nula(n_filas, n_columnas)\n    for i in range(n_filas):\n        for j in range(n_columnas):\n            ___\n    return matriz_contraste"}, {"id": "P10", "bloque": "b3", "puntos": 10, "titulo": "Pregunta 10 — gen_rotar_180()", "enunciado": "<p>Completá la línea de <code>gen_rotar_180()<\/code> que asigna cada píxel de la matriz original a su nueva posición, de manera que la imagen quede rotada 180° en sentido horario (media vuelta). El resto de la función ya está resuelto.<\/p>", "plantilla": "def gen_rotar_180(matriz):\n    n_filas = len(matriz)\n    n_columnas = len(matriz[0])\n    matriz_rotada = gen_matriz_nula(n_filas, n_columnas)\n    for i in range(n_filas):\n        for j in range(n_columnas):\n            ___\n    return matriz_rotada"}]};
+const KEY = "uade_prog1_" + EXAM.exam_id + "_v" + EXAM.version;
+
+let storageOK = true;
+function cargar() {
+  try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
+  catch (e) { storageOK = false; return null; }
+}
+function nuevoEstado() {
+  return { exam_id: EXAM.exam_id, version: EXAM.version, alumno: {apellido:"", nombre:"", legajo:"", carrera:"", email:""},
+           iniciado: new Date().toISOString(), actualizado: null, respuestas: {},
+           actividad: { episodios: [], sesiones: [] } };
+}
+let estado = cargar() || nuevoEstado();
+
+const statusEl = document.getElementById("status");
+let timer = null;
+function guardar() {
+  estado.actualizado = new Date().toISOString();
+  try {
+    localStorage.setItem(KEY, JSON.stringify(estado));
+    statusEl.textContent = "Guardado " + new Date().toLocaleTimeString("es-AR");
+    statusEl.className = "status saved";
+  } catch (e) {
+    statusEl.textContent = "⚠️ No se pudo guardar en el navegador: exportá tu entrega seguido";
+    statusEl.className = "status err";
+  }
+}
+function guardarPronto() { clearTimeout(timer); statusEl.textContent = "Guardando…"; statusEl.className = "status"; timer = setTimeout(guardar, 300); }
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function contarBlancos(s) { return (s.match(/___/g) || []).length; }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); }
+function ajustarAlto(ta) { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px"; }
+
+$("encabezado").innerHTML = EXAM.encabezado;
+$("consignas").innerHTML = EXAM.consignas;
+
+const contenedor = $("preguntas");
+const refs = {};
+let bloqueActual = null;
+
+EXAM.preguntas.forEach((p) => {
+  if (p.bloque !== bloqueActual) {
+    bloqueActual = p.bloque;
+    const b = EXAM.bloques[p.bloque];
+    contenedor.appendChild(el("h2", null, b.titulo));
+    if (b.intro) contenedor.appendChild(el("div", "enun", b.intro));
+    if (b.codigo) {
+      const d = el("details", "codigo"); d.appendChild(el("summary", null, esc(b.codigo_titulo)));
+      const pre = el("pre", "ref"); pre.textContent = b.codigo; d.appendChild(pre); contenedor.appendChild(d);
+    }
+  }
+  const resp = estado.respuestas[p.id] || {};
+  const card = el("section", "card q"); card.id = p.id;
+  const h = el("h3", null, `<span>${p.titulo} <small style="color:var(--muted);font-weight:500">(${p.puntos} pts)</small></span>`);
+  const chip = el("span", "chip pend", "Pendiente"); h.appendChild(chip);
+  card.appendChild(h);
+  if (p.enunciado) card.appendChild(el("div", "enun", p.enunciado));
+
+  let ta = null, txt = null, radios = null, metaL = null;
+  if (p.plantilla != null) {
+    card.appendChild(el("div", "lbl", "<span>Código de referencia</span>"));
+    const pre = el("pre", "ref"); pre.textContent = p.plantilla; card.appendChild(pre);
+    const lbl = el("div", "lbl", "<span>Tu respuesta</span>");
+    const btnReset = el("button", "small", "Restaurar plantilla"); lbl.appendChild(btnReset);
+    card.appendChild(lbl);
+    ta = el("textarea", "code"); ta.spellcheck = false; ta.autocapitalize = "off"; ta.setAttribute("autocorrect", "off");
+    ta.value = resp.codigo != null ? resp.codigo : p.plantilla;
+    card.appendChild(ta);
+    const meta = el("div", "meta"); metaL = el("span"); meta.appendChild(metaL); meta.appendChild(el("span", null, "Tab = 4 espacios"));
+    card.appendChild(meta);
+    ta.addEventListener("input", () => { ajustarAlto(ta); onChange(); });
+    ta.addEventListener("keydown", (ev) => {
+      if (ev.key === "Tab" && !ev.shiftKey) {
+        ev.preventDefault();
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(e);
+        ta.selectionStart = ta.selectionEnd = s + 4; onChange();
+      }
+    });
+    btnReset.addEventListener("click", () => {
+      if (!confirm("¿Restaurar la plantilla original de este ejercicio? Se pierde lo que escribiste en el código.")) return;
+      ta.value = p.plantilla; ajustarAlto(ta); onChange();
+    });
+    requestAnimationFrame(() => ajustarAlto(ta));
+  }
+
+  if (p.opciones) {
+    card.appendChild(el("div", "lbl", "<span>Elegí una opción</span>"));
+    const box = el("div", "opciones"); radios = [];
+    p.opciones.forEach(([letra, texto]) => {
+      const lab = el("label", "opcion");
+      const r = document.createElement("input"); r.type = "radio"; r.name = "op_" + p.id; r.value = letra;
+      if (resp.opcion === letra) { r.checked = true; lab.classList.add("sel"); }
+      lab.appendChild(r);
+      lab.appendChild(el("span", "letra", letra + "."));
+      lab.appendChild(el("code", null, esc(texto)));
+      r.addEventListener("change", () => { radios.forEach((x) => x.parentElement.classList.toggle("sel", x.checked)); onChange(); });
+      radios.push(r); box.appendChild(lab);
+    });
+    card.appendChild(box);
+  }
+
+  if (p.texto) {
+    card.appendChild(el("div", "lbl plain", `<span>${p.texto}</span>`));
+    txt = el("textarea", "txt"); txt.value = resp.texto || ""; txt.placeholder = "Escribí tu respuesta acá";
+    txt.addEventListener("input", onChange);
+    card.appendChild(txt);
+  }
+
+  refs[p.id] = { ta, txt, radios, chip, metaL };
+  contenedor.appendChild(card);
+
+  function onChange() {
+    estado.respuestas[p.id] = { codigo: ta ? ta.value : undefined, opcion: opcionDe(p), texto: txt ? txt.value : undefined,
+                                editado: new Date().toISOString() };
+    actualizarPregunta(p); actualizarProgreso(); guardarPronto();
+  }
+  actualizarPregunta(p);
+});
+
+function opcionDe(p) { const r = refs[p.id]; if (!r || !r.radios) return undefined; const s = r.radios.find((x) => x.checked); return s ? s.value : null; }
+
+function estadoPregunta(p) {
+  const r = refs[p.id];
+  const total = p.plantilla != null ? contarBlancos(p.plantilla) : 0;
+  const quedan = r.ta ? contarBlancos(r.ta.value) : 0;
+  const tocado = r.ta ? r.ta.value !== p.plantilla : false;
+  const codigoOk = !r.ta || (quedan === 0 && tocado);
+  const opcionOk = !r.radios || !!opcionDe(p);
+  const textoOk = !r.txt || r.txt.value.trim().length > 0;
+  const algo = tocado || !!opcionDe(p) || (r.txt && r.txt.value.trim());
+  if (codigoOk && opcionOk && textoOk) return { tipo: "ok", quedan, total, tocado };
+  if (algo) return { tipo: "prog", quedan, total, tocado };
+  return { tipo: "pend", quedan, total, tocado };
+}
+function actualizarPregunta(p) {
+  const r = refs[p.id]; const s = estadoPregunta(p);
+  r.chip.className = "chip " + s.tipo;
+  r.chip.textContent = s.tipo === "ok" ? "Completo" : s.tipo === "prog" ? "En progreso" : "Pendiente";
+  if (r.metaL) {
+    const faltaTxt = r.txt && !r.txt.value.trim() ? " · falta la explicación" : "";
+    if (s.total === 0) r.metaL.innerHTML = (s.tocado ? `<span class="done">Código modificado</span>` : `<span class="rest">Todavía no modificaste el código</span>`) + faltaTxt;
+    else r.metaL.innerHTML = s.quedan > 0 ? `<span class="rest">Quedan ${s.quedan} de ${s.total} blancos ___</span>`
+                                         : `<span class="done">Sin blancos pendientes</span>` + faltaTxt;
+  }
+}
+function actualizarProgreso() {
+  const n = EXAM.preguntas.length;
+  const ok = EXAM.preguntas.filter((p) => estadoPregunta(p).tipo === "ok").length;
+  $("pfill").style.width = (100 * ok / n) + "%";
+  $("ptext").textContent = `${ok}/${n} completos`;
+}
+actualizarProgreso();
+
+["apellido", "nombre", "legajo", "carrera", "email"].forEach((k) => {
+  const inp = $("a_" + k); inp.value = estado.alumno[k] || "";
+  inp.addEventListener("input", () => { estado.alumno[k] = inp.value.trim(); guardarPronto(); });
+});
+
+$("btnExport").addEventListener("click", () => {
+  const a = estado.alumno;
+  if (!a.apellido || !a.nombre || !a.legajo) {
+    alert("Completá apellido, nombre y legajo antes de exportar."); $("a_apellido").focus(); window.scrollTo({top: 0, behavior: "smooth"}); return;
+  }
+  const pend = EXAM.preguntas.filter((p) => estadoPregunta(p).tipo !== "ok").map((p) => p.titulo.replace(/<[^>]+>/g, ""));
+  if (pend.length && !confirm(`Hay ${pend.length} ejercicio(s) incompletos:\n\n- ${pend.join("\n- ")}\n\n¿Exportar igual?`)) return;
+  guardar();
+  const entrega = { ...estado, exportado: new Date().toISOString(), respuestas: {} };
+  EXAM.preguntas.forEach((p) => {
+    const r = refs[p.id];
+    entrega.respuestas[p.id] = { codigo: r.ta ? r.ta.value : undefined, opcion: opcionDe(p), texto: r.txt ? r.txt.value : undefined,
+                                 editado: (estado.respuestas[p.id] || {}).editado || null };
+  });
+  entrega.actividad = JSON.parse(JSON.stringify(ACT));
+  delete entrega.actividad.abierto;
+  if (episodio) entrega.actividad.en_curso = { ...episodio };
+  entrega.actividad.resumen = resumenActividad(entrega.actividad);
+  entrega.integridad = firmar(entrega);
+  const limpio = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_");
+  const nombre = `recuperatorio_p1_${limpio(a.legajo)}_${limpio(a.apellido)}.json`;
+  const blob = new Blob([JSON.stringify(entrega, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = el("a"); link.href = url; link.download = nombre; document.body.appendChild(link); link.click();
+  setTimeout(() => { URL.revokeObjectURL(url); link.remove(); }, 500);
+  toast("Entrega exportada: " + nombre);
+});
+
+$("btnImport").addEventListener("click", () => $("fileImport").click());
+$("fileImport").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.exam_id !== EXAM.exam_id) { alert("El archivo no corresponde a este examen."); return; }
+    if (!confirm("Esto reemplaza las respuestas actuales por las del archivo. ¿Continuar?")) return;
+    const actPrevia = ACT;
+    estado = { ...nuevoEstado(), ...data }; delete estado.exportado; delete estado.integridad;
+    estado.actividad = fusionarActividad(actPrevia, data.actividad);
+    estado.actividad.sesiones.push({ importado: new Date().toISOString() });
+    importando = true;
+    localStorage.setItem(KEY, JSON.stringify(estado)); location.reload();
+  } catch (e) { alert("No se pudo leer el archivo: " + e.message); }
+});
+
+
+// ============================================================
+// Registro de actividad: segundo plano y pérdida de foco
+// ============================================================
+const SALT = "mv2-uade-prog1-7f3a";
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+function firmar(e) {
+  return cyrb53(SALT + JSON.stringify([e.exam_id, e.alumno, e.respuestas, e.actividad, e.iniciado, e.exportado]));
+}
+function resumenActividad(act) {
+  const eps = (act.episodios || []).filter((e) => e.motivo !== "dialogo_examen");
+  const dur = eps.map((e) => e.duracion_s || 0);
+  return {
+    salidas: eps.length,
+    segundo_plano: eps.filter((e) => e.motivo === "segundo_plano").length,
+    perdio_foco: eps.filter((e) => e.motivo === "perdio_foco").length,
+    tiempo_fuera_s: dur.reduce((a, b) => a + b, 0),
+    mayor_ausencia_s: dur.length ? Math.max(...dur) : 0,
+    aperturas: (act.sesiones || []).filter((s) => s.apertura).length,
+  };
+}
+function fusionarActividad(a, b) {
+  a = a || { episodios: [], sesiones: [] }; b = b || { episodios: [], sesiones: [] };
+  const eps = {}, ses = {};
+  [...(a.episodios || []), ...(b.episodios || [])].forEach((e) => { eps[e.inicio + "|" + e.motivo] = e; });
+  [...(a.sesiones || []), ...(b.sesiones || [])].forEach((s) => { ses[JSON.stringify(s)] = s; });
+  const orden = (x) => x.inicio || x.apertura || x.importado || "";
+  return { episodios: Object.values(eps).sort((x, y) => orden(x).localeCompare(orden(y))),
+           sesiones: Object.values(ses).sort((x, y) => orden(x).localeCompare(orden(y))) };
+}
+
+if (!estado.actividad) estado.actividad = { episodios: [], sesiones: [] };
+const ACT = estado.actividad;
+let episodio = null, ultimoDialogo = 0, preguntaActual = null, importando = false;
+
+// Los cuadros de diálogo del propio examen (confirmar, avisos, elegir archivo) también quitan el foco:
+// se registran, pero marcados como "dialogo_examen" para no confundirlos con una salida.
+window.alert = ((f) => (m) => { ultimoDialogo = Date.now(); return f(m); })(window.alert.bind(window));
+window.confirm = ((f) => (m) => { ultimoDialogo = Date.now(); return f(m); })(window.confirm.bind(window));
+$("btnImport").addEventListener("click", () => { ultimoDialogo = Date.now(); });
+
+function cerrarEpisodio(ep, finIso, nota) {
+  ep.fin = finIso;
+  ep.duracion_s = Math.max(0, Math.round((new Date(finIso) - new Date(ep.inicio)) / 1000));
+  if (nota) ep.nota = nota;
+  if (ep.duracion_s >= 1) ACT.episodios.push(ep);
+}
+function fueraDelExamen() { return document.hidden || !document.hasFocus(); }
+function mostrarSalidas() {
+  const n = resumenActividad(ACT).salidas;
+  $("salidas").textContent = n ? `Salidas registradas: ${n}` : "";
+}
+function revisarFoco() {
+  const fuera = fueraDelExamen();
+  if (fuera && !episodio) {
+    episodio = { inicio: new Date().toISOString(), motivo: document.hidden ? "segundo_plano" : "perdio_foco",
+                 pregunta: preguntaActual };
+    if (Date.now() - ultimoDialogo < 1500) episodio.motivo = "dialogo_examen";
+    ACT.abierto = episodio; guardar();
+  } else if (fuera && episodio && document.hidden && episodio.motivo !== "segundo_plano") {
+    episodio.motivo = "segundo_plano"; guardar();
+  } else if (!fuera && episodio) {
+    cerrarEpisodio(episodio, new Date().toISOString());
+    episodio = null; delete ACT.abierto;
+    mostrarSalidas(); guardar();
+  }
+}
+
+(function iniciarSesion() {
+  const ahora = new Date().toISOString();
+  if (ACT.abierto) {   // se cerró o recargó la pestaña estando fuera del examen
+    const prev = ACT.sesiones.length ? ACT.sesiones[ACT.sesiones.length - 1] : null;
+    cerrarEpisodio(ACT.abierto, (prev && prev.cierre) || ahora, "la pestaña se cerró o recargó estando fuera");
+    delete ACT.abierto;
+  }
+  ACT.sesiones.push({ apertura: ahora, cierre: null });
+  try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) {}
+})();
+
+document.addEventListener("focusin", (ev) => {
+  const s = ev.target.closest && ev.target.closest("section.q");
+  if (s) preguntaActual = s.id;
+});
+document.addEventListener("visibilitychange", revisarFoco);
+window.addEventListener("blur", () => setTimeout(revisarFoco, 0));
+window.addEventListener("focus", revisarFoco);
+setInterval(revisarFoco, 2000);
+window.addEventListener("pagehide", () => {
+  if (importando) return;
+  const s = ACT.sesiones[ACT.sesiones.length - 1];
+  if (s) s.cierre = new Date().toISOString();
+  if (episodio) ACT.abierto = episodio;
+  try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) {}
+});
+mostrarSalidas();
+
+if (!storageOK) { statusEl.textContent = "⚠️ El navegador no permite guardar: exportá tu entrega seguido"; statusEl.className = "status err"; }
+else if (estado.actualizado) { statusEl.textContent = "Respuestas recuperadas"; statusEl.className = "status saved"; }
+</script>
+</body>
+</html>
